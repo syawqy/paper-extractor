@@ -1,0 +1,25 @@
+<div id="results">
+  {% if papers %}
+    <h2>{{ papers | length }} paper{{ "s" if papers | length != 1 else "" }} for “{{ q }}”</h2>
+    {% for paper in papers %}
+      <article class="card paper">
+        <h3>
+          <a href="{{ paper.abs_url }}" target="_blank" rel="noopener">{{ paper.title }}</a>
+        </h3>
+        <p class="meta">
+          {{ paper.authors | join(", ") }} ·
+          published {{ paper.published.strftime("%Y-%m-%d") }} ·
+          arXiv <a href="{{ paper.abs_url }}">{{ paper.arxiv_id }}</a> ·
+          <a href="{{ paper.pdf_url }}" target="_blank" rel="noopener">PDF</a>
+        </p>
+        <button
+          type="button"
+          hx-post="/papers/{{ paper.arxiv_id | urlencode }}/extract"
+          hx-target="#jobs" hx-swap="beforeend" hx-disabled-elt="this"
+        >Extract PDF</button>
+      </article>
+    {% endfor %}
+  {% else %}
+    <div class="card"><p class="empty">No papers found — try another topic.</p></div>
+  {% endif %}
+</div>

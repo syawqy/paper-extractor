@@ -1,0 +1,40 @@
+{# One extraction-job widget. Rendered by POST /papers/{id}/extract (HTMX)
+   and by GET /jobs/{id}/status, which the widget polls every 2s while the
+   job is pending/processing. When the job reaches a terminal status the
+   returned fragment has no hx-get, so polling stops by itself. #}
+{%- set excerpt_chars = 1200 -%}
+{%- set active = job.status in ("pending", "processing") -%}
+<div
+  class="job" id="job-{{ job.id }}"
+  {%- if active %}
+  hx-get="/jobs/{{ job.id }}/status" hx-trigger="every 2s" hx-swap="outerHTML"
+  {%- endif %}
+>
+  <div class="job-head">
+    <span class="job-title">{{ paper.title }}</span>
+    <span class="badge status-{{ job.status }}">{{ job.status }}</span>
+  </div>
+  <div class="job-meta">
+    job #{{ job.id }} · arXiv
+    <a href="https://arxiv.org/abs/{{ paper.arxiv_id }}" target="_blank" rel="noopener">{{ paper.arxiv_id }}</a>
+    {% if job.error %}<span class="job-error">— {{ job.error }}</span>{% endif %}
+  </div>
+  {% if extraction %}
+    <div class="job-result">
+      <p>
+        PDF metadata: title <strong>{{ extraction.title or "—" }}</strong>{% if extraction.author %},
+        author <strong>{{ extraction.author }}</strong>{% endif %} ·
+        {{ extraction.page_count }} page{{ "s" if extraction.page_count != 1 else "" }} ·
+        {{ extraction.word_count }} words
+      </p>
+      <details>
+        <summary>Extracted text (first {{ excerpt_chars }} characters)</summary>
+        <pre>{{ extraction.text[:excerpt_chars] }}{% if extraction.text | length > excerpt_chars %}…{% endif %}</pre>
+      </details>
+      <p class="downloads">
+        <a class="button" href="/jobs/{{ job.id }}/download.json">Download JSON</a>
+        <a class="button" href="/jobs/{{ job.id }}/download.csv">Download CSV</a>
+      </p>
+    </div>
+  {% endif %}
+</div>

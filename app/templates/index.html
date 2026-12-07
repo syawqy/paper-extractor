@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card search-card">
+  <form
+    action="/search" method="get"
+    hx-get="/search" hx-target="#results" hx-swap="outerHTML" hx-push-url="true"
+  >
+    <label for="q">Topic</label>
+    <input
+      id="q" type="search" name="q" value="{{ q }}"
+      placeholder='e.g. "distributed systems"' required
+    >
+    <select name="max_results" aria-label="Max results">
+      <option value="5">5 results</option>
+      <option value="10" selected>10 results</option>
+      <option value="20">20 results</option>
+    </select>
+    <button type="submit">Search arXiv</button>
+    <span class="htmx-indicator">searching…</span>
+  </form>
+  {% if error %}<p class="error">arXiv error: {{ error }}</p>{% endif %}
+</section>
+
+{% include "_results.html" %}
+
+<section class="card">
+  <h2>Extraction jobs</h2>
+  <div id="jobs">
+    {% for job, paper, extraction in jobs %}
+      {% include "_job.html" %}
+    {% else %}
+      <p class="empty">No jobs yet — search a topic and hit <strong>Extract PDF</strong>.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
