@@ -1,0 +1,43 @@
+name: paper-extractor
+
+services:
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  worker:
+    build: .
+    command: arq app.worker.WorkerSettings
+    environment:
+      REDIS_URL: redis://redis:6379
+      PAPER_DB_PATH: /data/papers.db
+      ARXIV_MIN_INTERVAL: "3"
+    volumes:
+      - papers-data:/data
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  web:
+    build: .
+    command: >
+      uvicorn app.main:create_app --factory
+      --host 0.0.0.0 --port 8824
+    environment:
+      REDIS_URL: redis://redis:6379
+      PAPER_DB_PATH: /data/papers.db
+      ARXIV_MIN_INTERVAL: "3"
+    ports:
+      - "127.0.0.1:8824:8824"
+    volumes:
+      - papers-data:/data
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  papers-data:
