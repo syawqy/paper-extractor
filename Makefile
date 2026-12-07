@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: venv up down test check run logs clean
+.PHONY: venv up down test check run logs clean e2e
 
 ## Create (or refresh) the local virtualenv with dev dependencies.
 venv:
@@ -37,3 +37,6 @@ logs:
 clean:
 	rm -rf .venv .pytest_cache .mypy_cache .ruff_cache data .coverage
 	find . -type d -name __pycache__ -exec rm -rf {} +
+## End-to-end flow against the deployed web app (public URL).
+e2e: venv
+	E2E_BASE_URL=$${E2E_BASE_URL:-https://papers.syawqy.my.id} $(PY) -m pytest tests/test_e2e.py -v

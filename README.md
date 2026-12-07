@@ -231,3 +231,18 @@ enforced across the whole codebase.
 ## License
 
 [MIT](LICENSE) © 2026 syawqy
+## E2E against the live deployment
+
+`make e2e` replays the real user flow against the deployed web app at
+<https://papers.syawqy.my.id> (override with `E2E_BASE_URL`): open the
+dashboard, search arXiv, enqueue a PDF extraction, poll the background worker
+until `done`, then download the structured JSON. Skipped when the variable is
+unset, so `make test` stays fully offline.
+
+```text
+$ make e2e
+tests/test_e2e.py::test_dashboard_serves_ui PASSED
+tests/test_e2e.py::test_search_page_renders_results PASSED
+tests/test_e2e.py::test_search_extract_download_flow PASSED
+3 passed in 5.10s
+```
